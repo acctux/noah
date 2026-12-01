@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
 
 import asyncio
-from dbus_fast.aio import MessageBus
-from dbus_fast import BusType, Message
-from pathlib import Path
 import subprocess
 import time
+from pathlib import Path
+
+from dbus_fast import BusType, Message
+from dbus_fast.aio import MessageBus
 from systemd import journal
 
 MOUSE_NAME = "MX Master 3S"
@@ -15,8 +16,7 @@ def run_cmd(cmd: list[str], check=False) -> str:
     return subprocess.run(
         cmd,
         text=True,
-        stdout=subprocess.PIPE,
-        stderr=subprocess.PIPE,
+        capture_output=True,
         check=check,
     ).stdout.strip()
 
@@ -118,11 +118,11 @@ async def add_match(bus: MessageBus, rule: str) -> None:
     )
 
 
-async def main():
+async def main(mouse_name: str = MOUSE_NAME):
     flag_file = Path("/tmp/mouse_connected.flag")
     logi_mac_file = Path("/") / "usr" / "local" / "bin" / "logi_mouse_mac"
     if not logi_mac_file.is_file():
-        find_device_mac(MOUSE_NAME, logi_mac_file)
+        find_device_mac(mouse_name, logi_mac_file)
     if logi_mac_file.is_file():
         dev_path = f"/org/bluez/hci0/dev_{logi_mac_file.read_text().strip()}"
         connected = await get_device_property("Connected", dev_path)

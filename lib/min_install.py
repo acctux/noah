@@ -2,9 +2,9 @@ import shutil
 import time
 from pathlib import Path
 
-from archinstall.lib.installer import Installer
 from lib.datahandler import NoahConfig
 from utils import copy_it, run_dmc, write_etc_file
+from archinstall.lib.installer import Installer
 
 
 def modify_pacman_conf(

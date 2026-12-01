@@ -214,7 +214,6 @@ noah_json = {
         "Desktop/Books": "folder-library",
         "Desktop/Contacts": "folder-comic",
         "Desktop/Calendar": "folder-book",
-        "Desktop/Mail": "folder-mail",
         "Lit": "folder-github",
         "Lit/noah": "folder-root",
         "Lit/Docs": "folder-bookmark",

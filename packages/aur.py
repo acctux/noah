@@ -1,3 +1,1 @@
-aur_pkgs: list[str] = [
-    "wvkbd-deskintl",
-]
+aur_pkgs: list[str] = []

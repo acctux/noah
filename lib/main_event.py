@@ -1,8 +1,11 @@
-from packages.aur import aur_pkgs
-import shutil
 import json
 import re
+import shutil
 from pathlib import Path
+from textwrap import dedent
+
+from packages.aur import aur_pkgs
+
 from lib.datahandler import UserService, NoahConfig, SnapperProfile
 from archinstall.lib.models import Bootloader, User
 from archinstall.lib.models.device import SnapshotType
@@ -12,7 +15,6 @@ from archinstall.lib.args import ArchConfig
 from archinstall.lib.installer import Installer
 from archinstall.lib.hardware import SysInfo, GfxDriver, CPUVendor
 from archinstall.lib.profile.profiles_handler import profile_handler
-from textwrap import dedent
 from utils import write_etc_file, log, copy_it, modify_mkinit
 
 
@@ -64,8 +66,7 @@ def install_nvidia(installation: Installer, has_bat: bool):
     nvidia_files: dict[str, str] = {
         "etc/modprobe.d/nvidia.conf": dedent(
             """\
-            options nvidia NVreg_UsePageAttributeTable=1
-            options nvidia NVreg_DynamicPowerManagement=0x02
+            options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_DynamicPowerManagement=0x02
             """
         ),
         "etc/udev/rules.d/99-gpu-symlinks.rules": dedent(
@@ -347,21 +348,6 @@ network_files: dict[str, str] = {
         rc-manager=resolvconf
         """
     ),
-    "etc/chrony.conf": dedent(
-        """\
-        server 0.arch.pool.ntp.org iburst
-        server 1.arch.pool.ntp.org iburst
-        server 2.arch.pool.ntp.org iburst
-        server 3.arch.pool.ntp.org iburst
-        driftfile /var/lib/chrony/drift
-        rtcsync
-        makestep 1.0 3
-        leapseclist /usr/share/zoneinfo/leap-seconds.list
-        logdir /var/log/chrony
-        log measurements statistics tracking
-        allow 127.0.0.1
-        """
-    ),
     "etc/named.conf": dedent(
         """\
         tls cloudflare {
@@ -558,12 +544,13 @@ def aur_and_remove_root(
 
     sudo_user = find_sudo_user()
     if sudo_user:
-        write_sudoers("NOPASSWD:ALL", sudo_user)
-        log.info(f"Removed pass requirement for {sudo_user}")
-        installation.arch_chroot(
-            cmd=f"paru -S --noconfirm --needed {' '.join(aur_install_pkgs)}",
-            run_as=sudo_user,
-        )
+        if aur_install_pkgs:
+            write_sudoers("NOPASSWD:ALL", sudo_user)
+            log.info(f"Removed pass requirement for {sudo_user}")
+            installation.arch_chroot(
+                cmd=f"paru -S --noconfirm --needed {' '.join(aur_install_pkgs)}",
+                run_as=sudo_user,
+            )
         installation.arch_chroot("sudo passwd -dl root", sudo_user)
         write_etc_file(
             mnt_point=installation.target,

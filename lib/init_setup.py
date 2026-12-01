@@ -82,9 +82,9 @@ def get_device(min_gb: int = 20) -> str:
 def auto_services(base_pkgs: list[str]) -> list[str]:
     pkg_srvs = {
         "ananicy-cpp": ["ananicy-cpp"],
-        "reflector": ["reflector.timer"],
         "logrotate": ["logrotate.timer"],
         "man-db": ["man-db.timer"],
+        "reflector": ["reflector.timer"],
         "swayosd": ["swayosd-libinput-backend"],
     }
     srvcs_to_enable = []
