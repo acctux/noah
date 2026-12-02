@@ -318,9 +318,10 @@ network_files: dict[str, str] = {
         NameResolvingService=resolvconf
         """
     ),
-    "etc/systemd/system/iwd.service.d/override.conf": dedent(
+    "etc/systemd/system/iwd.service.d/50-resolvconf.conf": dedent(
         """\
         [Service]
+        RuntimeDirectory=resolvconf
         ReadWritePaths=/etc/resolv.conf
         """
     ),

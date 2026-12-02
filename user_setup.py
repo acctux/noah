@@ -282,21 +282,43 @@ def set_folder_icons(custom_folder_icons: dict[Path, str]) -> None:
             )
 
 
-def launch_apps(
-    pass_path: Path,
-    firefox_browser: str,
-) -> None:
+def launch_apps(pass_path: Path, firefox_browser: str | None) -> None:
     """Copy the password, then launch configured apps and the browser."""
-    password = pass_path.read_text().strip()
-    pyperclip.copy(password)
-    processes = [
-        [firefox_browser],
-        ["steam"],
-        ["kitty", "protonmail-bridge-core", "-c"],
-    ]
+    if pass_path.is_file():
+        password = pass_path.read_text().strip()
+        pyperclip.copy(password)
+    processes = []
+    if firefox_browser:
+        processes.append([firefox_browser])
+    processes.extend(
+        [
+            ["steam"],
+            ["kitty", "protonmail-bridge-core", "-c"],
+        ]
+    )
     for command in processes:
-        if shutil.which(command[0]):
-            subprocess.Popen(command).wait()
+        subprocess.Popen(command).wait()
+
+
+def launch_anki(ankimon_version: str):
+    if shutil.which("anki") and shutil.which("aria2c"):
+        downloads = Path(
+            subprocess.check_output(
+                ["xdg-user-dir", "DOWNLOAD"],
+                text=True,
+            ).strip()
+        )
+        addon = downloads / "Ankimon.ankiaddon"
+        subprocess.run(
+            [
+                "aria2c",
+                "-d",
+                str(downloads),
+                f"https://github.com/h0tp-ftw/ankimon/releases/download/{ankimon_version}/Ankimon.ankiaddon",
+            ],
+            check=True,
+        )
+        subprocess.run(["anki", str(addon)], check=True)
 
 
 def scrcpy_setup(port: int = 5555) -> None:
@@ -390,10 +412,8 @@ def user_setup() -> None:
         PolkaDots(HOME, dotdirs).deploy()
     if shutil.which("scrcpy") and not (HOME / ".android" / "adbkey").is_file():
         scrcpy_setup()
-    if nc.firefox_browser:
-        if nu.masterpass_paths:
-            if nu.masterpass_paths[0].is_file():
-                launch_apps(nu.masterpass_paths[0], nc.firefox_browser)
+    launch_apps(nu.masterpass_paths[0], nc.firefox_browser)
+    launch_anki(ankimon_version="2.5.1-E")
     if shutil.which("gh"):
         run_dmc(
             ["gh", "auth", "login", "-h", "github.com", "-s", "delete_repo"],

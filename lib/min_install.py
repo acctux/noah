@@ -104,25 +104,8 @@ def copy_skel(mountpoint: Path, dots_git_user_repo: str):
     copy_it(tmp, mountpoint / "etc" / "skel")
 
 
-def write_default_xdg_dirs(installation: Installer):
-    # Move to jsonconfig
-    user_dirs = {
-        "DOCUMENTS": "Desktop/Documents",
-        "DESKTOP": "Desktop",
-        "MUSIC": "Desktop/Music",
-        "PICTURES": "Desktop/Pictures",
-        "BOOKS": "Desktop/Books",
-        "SCREENSHOTS": "Desktop/Pictures/Screenshots",
-        "GAMES": "Desktop/Games",
-        "WALLPAPERS": "Desktop/Pictures/Wallpapers",
-        "VIDEOS": "Desktop/Videos",
-        "DOWNLOAD": "Desktop/Downloads",
-        "TEMPLATES": "Desktop/Templates",
-        "PRIVATE": "Desktop/Private",
-        "PUBLICSHARE": "Desktop/Public",
-        "PROJECTS": "Lit",
-    }
-    lines = [f"{k}={v}" for k, v in user_dirs.items()]
+def write_default_xdg_dirs(installation: Installer, xdg_dirs: dict[str, str]):
+    lines = [f"{k}={v}" for k, v in xdg_dirs.items()]
     write_etc_file(
         installation.target, {"etc/xdg/user-dirs.defaults": "\n".join(lines)}
     )
@@ -134,4 +117,5 @@ def min_install_post(installation: Installer, nc: NoahConfig):
     chaotic_repo(installation)
     if nc.dots_git_user_repo:
         copy_skel(installation.target, nc.dots_git_user_repo)
-    write_default_xdg_dirs(installation)
+    if nc.xdg_dirs:
+        write_default_xdg_dirs(installation, nc.xdg_dirs)

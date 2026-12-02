@@ -193,6 +193,7 @@ gaming: list[str] = [
 ]
 office: list[str] = [
     "anki",
+    "python-truststore",  # Anki error message without
     "csvkit",
     "csvlens",
     "elinks",
@@ -208,8 +209,6 @@ office: list[str] = [
     "protonmail-bridge-core",
     "python-matplotlib",
     "qalculate-qt",
-    "timew",
-    "urlscan",
     "zathura-pdf-mupdf",
     # "python-plotly",
     # "python-scipy",
