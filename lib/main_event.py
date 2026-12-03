@@ -220,7 +220,7 @@ def install_powertop(installation: Installer):
 
                 [Service]
                 Type=oneshot
-                ExecStartPre=/usr/bin/sleep 10
+                ExecStartPre=/usr/bin/sleep 2
                 ExecStart=/usr/bin/powertop --auto-tune
 
                 [Install]
@@ -253,6 +253,20 @@ def install_icons(installation: Installer):
                 if "#ffffff" in text:
                     svg_file.write_text(text.replace("#ffffff", "#F4F5F6"))
                     log.info(f"Modified {svg_file}")
+
+
+def install_firedragon_psd(installation: Installer) -> None:
+    psd_dir = installation.target / "usr" / "share" / "psd"
+    source = psd_dir / "contrib" / "floorp"
+    destination = psd_dir / "browsers" / "firedragon"
+
+    if not source.is_file():
+        log.warning(f"PSD Floorp definition not found: {source}")
+        return
+
+    content = source.read_text()
+    destination.write_text(content.replace(".floorp", ".config/firedragon"))
+    log.info(f"Installed FireDragon PSD definition at {destination}")
 
 
 def set_extensions(mnt_point: Path, browser: str) -> None:
@@ -524,7 +538,10 @@ def aur_and_remove_root(
     aur_install_pkgs: list[str],
     sudo_default: list[str] | None = None,
 ) -> None:
-    def write_sudoers(pword_require: str, user_name: str) -> None:
+    def write_sudoers(user_name: str, no_pass: bool) -> None:
+        pword_require = "ALL"
+        if no_pass:
+            pword_require = "NOPASSWD:ALL"
         write_data = [f"{user_name} ALL=(ALL:ALL) {pword_require}"]
         if sudo_default:
             for line in sudo_default:
@@ -532,39 +549,37 @@ def aur_and_remove_root(
         sudoers_file = installation.target / f"etc/sudoers.d/00_{user_name}"
         sudoers_file.write_text("\n".join(write_data))
 
-    def find_sudo_user() -> str | None:
-        for user in users:
-            if user.sudo:
-                sudo_user = user.username
-            else:
-                for g in user.groups:
-                    if g == "wheel":
-                        sudo_user = user.username
-                        break
-        return sudo_user
-
-    sudo_user = find_sudo_user()
+    sudo_user = ""
+    for user in users:
+        if user.sudo:
+            sudo_user = user.username
+        else:
+            for g in user.groups:
+                if g == "wheel":
+                    sudo_user = user.username
     if sudo_user:
         if aur_install_pkgs:
-            write_sudoers("NOPASSWD:ALL", sudo_user)
+            write_sudoers(sudo_user, no_pass=True)
             log.info(f"Removed pass requirement for {sudo_user}")
             installation.arch_chroot(
                 cmd=f"paru -S --noconfirm --needed {' '.join(aur_install_pkgs)}",
                 run_as=sudo_user,
             )
-        installation.arch_chroot("sudo passwd -dl root", sudo_user)
+        installation.arch_chroot("sudo passwd -dl root", run_as=sudo_user)
         write_etc_file(
             mnt_point=installation.target,
             files_to_write={
                 "etc/ssh/sshd_config.d/20-deny_root.conf": "PermitRootLogin no\n"
             },
         )
-        write_sudoers("ALL", sudo_user)
+        write_sudoers(sudo_user, no_pass=False)
         log.info(f"Created pass requirement for {sudo_user}")
 
 
 def auto_add_user_groups(
-    installation: Installer, username: str, base_pkgs: list[str]
+    installation: Installer,
+    username: str,
+    base_pkgs: list[str],
 ) -> None:
     pkg_groups = {
         "realtime-privileges": "realtime",
@@ -774,6 +789,8 @@ def noah_install(
     kde_fuse_and_nss(installation.target)
     if nc.firefox_browser:
         set_extensions(installation.target, nc.firefox_browser)
+        if nc.firefox_browser == "firedragon":
+            install_firedragon_psd(installation)
     sysinfo_file_copy(installation, script_d)
     install_icons(installation)
     if nc.logitech_mouse:

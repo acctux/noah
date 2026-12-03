@@ -143,8 +143,6 @@ base: list[str] = [
     "deluge-gtk",
     "dust",
     "eza",
-    "ouch",
-    "fzf",
     "gocryptfs",
     "keepassxc",
     "khal",
@@ -167,9 +165,11 @@ base: list[str] = [
     "zsh-completions",
     "zsh-syntax-highlighting",
     "yazi",
-    "fd",
-    "jq",
-    "zoxide",
+    "ouch",  # yazi
+    "fzf",  # yazi
+    "fd",  # yazi
+    "jq",  # yazi
+    "zoxide",  # yazi
 ]
 language: list[str] = [
     "hunspell-en_us",
