@@ -165,8 +165,10 @@ base: list[str] = [
     "zsh-completions",
     "zsh-syntax-highlighting",
     "yazi",
+    "gnome-epub-thumbnailer",  # yazi
     "ouch",  # yazi
     "fzf",  # yazi
+    "mpc",  # yazi
     "fd",  # yazi
     "jq",  # yazi
     "zoxide",  # yazi

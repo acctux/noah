@@ -5,6 +5,57 @@ from typing import Any
 from utils import copy_it
 
 
+# =============================================================================
+# Leaf Models
+# =============================================================================
+@dataclass
+class GitRepo:
+    username: str
+    repos: dict[str, str]
+
+    @property
+    def full_repos(self) -> list[str]:
+        repos = []
+        for repo in self.repos:
+            repos.append(f"{self.username}/{repo}")
+        return repos
+
+    def local_paths(self, HOME: Path) -> list[Path]:
+        dest_paths = []
+        for partial_dest_str in self.repos.values():
+            dest_paths.append(HOME / partial_dest_str)
+        return dest_paths
+
+
+@dataclass
+class CopySpec:
+    source: str
+    target: str
+    names: list[str]
+    key_type: str = "default"
+
+
+@dataclass(frozen=True, slots=True)
+class UserService:
+    source: str
+    target: str
+    services: list[str]
+
+    def get_source_paths(self, username: str) -> list[Path]:
+        base = Path(self.source)
+        if not base.is_absolute():
+            base = Path("/home") / username / base
+        return [base / s for s in self.services]
+
+    def get_target_paths(self, username: str) -> list[Path]:
+        base = (
+            Path("/home")
+            / username
+            / f".config/systemd/user/{self.target}.target.wants"
+        )
+        return [base / s for s in self.services]
+
+
 # SNAPPER
 # Needs to be put into the config
 @dataclass
@@ -30,28 +81,6 @@ class SnapperProfile:
 
 
 # =============================================================================
-# Leaf Models
-# =============================================================================
-@dataclass
-class GitRepo:
-    username: str
-    repos: dict[str, str]
-
-    @property
-    def full_repos(self) -> list[str]:
-        repos = []
-        for repo in self.repos:
-            repos.append(f"{self.username}/{repo}")
-        return repos
-
-    def local_paths(self, HOME: Path) -> list[Path]:
-        dest_paths = []
-        for partial_dest_str in self.repos.values():
-            dest_paths.append(HOME / partial_dest_str)
-        return dest_paths
-
-
-# =============================================================================
 # Configurations
 # =============================================================================
 @dataclass
@@ -67,14 +96,6 @@ class GitReposConfiguration:
         if not username or not repos:
             return None
         return cls([GitRepo(username, repos)])
-
-
-@dataclass
-class CopySpec:
-    source: str
-    target: str
-    names: list[str]
-    key_type: str = "default"
 
 
 @dataclass
@@ -151,27 +172,6 @@ class CopyConfiguration:
         return results
 
 
-@dataclass(frozen=True, slots=True)
-class UserService:
-    source: str
-    target: str
-    services: list[str]
-
-    def get_source_paths(self, username: str) -> list[Path]:
-        base = Path(self.source)
-        if not base.is_absolute():
-            base = Path("/home") / username / base
-        return [base / s for s in self.services]
-
-    def get_target_paths(self, username: str) -> list[Path]:
-        base = (
-            Path("/home")
-            / username
-            / f".config/systemd/user/{self.target}.target.wants"
-        )
-        return [base / s for s in self.services]
-
-
 @dataclass
 class UserServiceConfiguration:
     services: list[UserService] | None = None
@@ -203,6 +203,22 @@ class UserServiceConfiguration:
             return []
 
 
+@dataclass
+class SnapperProfilesConfiguration:
+    profiles: list[SnapperProfile]
+
+    @classmethod
+    def from_arg(
+        cls, arg: list[dict[str, Any]] | None
+    ) -> SnapperProfilesConfiguration | None:
+        if not isinstance(arg, list) or not arg:
+            return None
+        if not all(isinstance(profile, dict) for profile in arg):
+            return None
+
+        return cls([SnapperProfile(**profile) for profile in arg])
+
+
 # =============================================================================
 # Main Config
 # =============================================================================
@@ -230,6 +246,7 @@ class NoahConfig:
     dotdirs_to_link: list[str] | None = None
     copy_config: CopyConfiguration | None = None
     user_services_config: UserServiceConfiguration | None = None
+    snapper_config: SnapperProfilesConfiguration | None = None
 
     @classmethod
     def from_config(cls, args: dict[str, Any]) -> NoahConfig:
@@ -300,5 +317,8 @@ class NoahConfig:
 
         if gr := args.get("git_repo_config"):
             noah.git_repos_config = GitReposConfiguration.from_arg(gr)
+
+        if sc := args.get("snapper_profiles"):
+            noah.snapper_config = SnapperProfilesConfiguration.from_arg(sc)
 
         return noah

@@ -108,6 +108,35 @@ noah_json = {
             "targets": [{"dest": "/etc", "names": ["wireguard"]}],
         },
     ],
+    "sudo_defaults": [
+        "insults",
+        "passwd_tries=10",
+        "lecture=never",
+        "passwd_timeout=0",
+        "timestamp_timeout=20",
+        "pwfeedback",
+        "timestamp_type=global",
+        "editor=/usr/sbin/nvim, !env_editor",
+    ],
+    "snapper_profiles": [
+        {
+            "name": "root",
+            "mount": "/",
+            "number_limit": 6,
+            "limit_hourly": 3,
+            "limit_daily": 1,
+            "limit_weekly": 1,
+            "limit_monthly": 1,
+        },
+    ],
+    "git_repo_config": {
+        "user_name": "acctux",
+        "repos": {
+            "noah": "Lit/noah",
+            "polka": "Lit/polka",
+            "docs": "Lit/Docs",
+        },
+    },
     "user_services": [
         {
             "source": "/usr/lib/systemd/user",
@@ -186,24 +215,6 @@ noah_json = {
         "xgps",
         "xgpsspeed",
     ],
-    "sudo_defaults": [
-        "insults",
-        "passwd_tries=10",
-        "lecture=never",
-        "passwd_timeout=0",
-        "timestamp_timeout=20",
-        "pwfeedback",
-        "timestamp_type=global",
-        "editor=/usr/sbin/nvim, !env_editor",
-    ],
-    "git_repo_config": {
-        "user_name": "acctux",
-        "repos": {
-            "noah": "Lit/noah",
-            "polka": "Lit/polka",
-            "docs": "Lit/Docs",
-        },
-    },
     "dotdirs_to_link": ["Lit/polka", "Lit/Docs/secdots"],
     "encrypted_dir": "Desktop/Private",
     "xdg_dirs": {
@@ -236,11 +247,14 @@ noah_json = {
         "Lit/polka": "folder-html",
     },
     "yazi_plugins": [
+        "yazi-rs/plugins:full-border",
         "yazi-rs/plugins:jump-to-char",
         "uhs-robert/sshfs",
-        "boydaihungst/gvfs",
+        "boydaihungst/gvfs",  # deprecated
         "goon/omni-trash",
         "ndtoan96/ouch",
-        "yazi-rs/plugins:full-border",
+        "AminurAlam/yazi-plugins:preview-sqlite",
+        "AminurAlam/yazi-plugins:preview-epub",
+        "Sonico98/exifaudio",
     ],
 }

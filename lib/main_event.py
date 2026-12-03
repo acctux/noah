@@ -729,7 +729,10 @@ def inst_plymouth(installation: Installer) -> None:
 # MAIN NOAH
 ###################################
 def noah_install(
-    installation: Installer, config: ArchConfig, nc: NoahConfig, script_d: Path
+    installation: Installer,
+    config: ArchConfig,
+    nc: NoahConfig,
+    script_d: Path,
 ) -> None:
     install_ly(installation)
     sys_info = SysInfo()
@@ -763,18 +766,9 @@ def noah_install(
         inst_plymouth(installation)
         if btrfs_opts:
             installation.setup_btrfs_snapshot(SnapshotType.Snapper, Bootloader.Limine)
-            update_existing_snapper_files(
-                installation.target,
-                SnapperProfile(
-                    name="root",
-                    mount="/",
-                    number_limit=5,
-                    limit_hourly=3,
-                    limit_daily=1,
-                    limit_weekly=1,
-                    limit_monthly=0,
-                ),
-            )
+            if nc.snapper_config:
+                for snap_profile in nc.snapper_config.profiles:
+                    update_existing_snapper_files(installation.target, snap_profile)
             installation.add_additional_packages("limine-snapper-sync")
             modify_mkinit(
                 installation.target, hook="btrfs-overlayfs", after_hook="filesystems"
