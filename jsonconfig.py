@@ -164,7 +164,6 @@ noah_json = {
                     "ayugram.service",
                     "clip-persist.service",
                     "kdeconnectd.service",
-                    "shikane.service",
                     "polkit-gnome.service",
                     "snixembed.service",
                     "swayosd-server.service",

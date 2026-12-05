@@ -1,13 +1,16 @@
 #!/usr/bin/env python3
 
+import getpass
 import os
 import shutil
 import subprocess
 import time
-import getpass
 from pathlib import Path
+from urllib.request import urlopen
+
 import gnupg
 import pyperclip
+
 from jsonconfig import noah_json
 from lib.datahandler import GitReposConfiguration, NoahConfig
 from utils import get_logger, run_dmc, yes_no
@@ -301,23 +304,15 @@ def launch_apps(pass_path: Path, firefox_browser: str | None) -> None:
 
 
 def launch_anki(ankimon_version: str):
-    if shutil.which("anki") and shutil.which("aria2c"):
+    if shutil.which("anki"):
         downloads = Path(
-            subprocess.check_output(
-                ["xdg-user-dir", "DOWNLOAD"],
-                text=True,
-            ).strip()
+            subprocess.check_output(["xdg-user-dir", "DOWNLOAD"], text=True).strip()
         )
         addon = downloads / "Ankimon.ankiaddon"
-        subprocess.run(
-            [
-                "aria2c",
-                "-d",
-                str(downloads),
-                f"https://github.com/h0tp-ftw/ankimon/releases/download/{ankimon_version}/Ankimon.ankiaddon",
-            ],
-            check=True,
-        )
+        url = f"https://github.com/h0tp-ftw/ankimon/releases/download/{ankimon_version}/Ankimon.ankiaddon"
+        with urlopen(url) as response, addon.open("wb") as output:
+            while chunk := response.read(1024 * 1024):
+                output.write(chunk)
         subprocess.run(["anki", str(addon)], check=True)
 
 
