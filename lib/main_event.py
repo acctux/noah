@@ -1,6 +1,7 @@
 import json
 import re
 import shutil
+import tempfile
 from pathlib import Path
 from textwrap import dedent
 
@@ -15,7 +16,7 @@ from archinstall.lib.args import ArchConfig
 from archinstall.lib.installer import Installer
 from archinstall.lib.hardware import SysInfo, GfxDriver, CPUVendor
 from archinstall.lib.profile.profiles_handler import profile_handler
-from utils import write_etc_file, log, copy_it, modify_mkinit
+from utils import write_etc_file, log, copy_it, modify_mkinit, run_dmc
 
 
 ###################################
@@ -255,6 +256,53 @@ def install_icons(installation: Installer):
                     log.info(f"Modified {svg_file}")
 
 
+def install_sweet_theme(installation: Installer, users: list[User]) -> None:
+    repo = "https://github.com/EliverLara/Sweet.git"
+    branch = "Ambar-Blue-Dark"
+    theme_name = "Sweet-Ambar-Blue-Dark"
+    theme_dir = installation.target / "usr" / "share" / "themes" / theme_name
+    system_gtk_dir = Path("/usr/share/themes") / theme_name / "gtk-4.0"
+
+    items_to_copy = [
+        ("assets", theme_dir / "assets"),
+        ("gnome-shell", theme_dir / "gnome-shell"),
+        ("gtk-2.0", theme_dir / "gtk-2.0"),
+        ("gtk-3.0", theme_dir / "gtk-3.0"),
+        ("gtk-4.0", theme_dir / "gtk-4.0"),
+        ("kde", theme_dir / "kde"),
+        ("index.theme", theme_dir / "index.theme"),
+        (
+            "kde/colorschemes/Sweet.colors",
+            installation.target / "usr" / "share" / "color-schemes" / "Sweet.colors",
+        ),
+    ]
+
+    with tempfile.TemporaryDirectory() as tmp:
+        checkout = Path(tmp) / "Sweet"
+        run_dmc(
+            ["git", "clone", "--depth", "1", "--branch", branch, repo, str(checkout)],
+            check=True,
+        )
+        shutil.rmtree(checkout / ".git", ignore_errors=True)
+
+        for source_rel, dest in items_to_copy:
+            copy_it(checkout / source_rel, dest)
+
+    for user in users:
+        config_dir = (
+            installation.target / "home" / user.username / ".config" / "gtk-4.0"
+        )
+        config_dir.mkdir(parents=True, exist_ok=True)
+
+        for filename in ("gtk.css", "gtk-dark.css"):
+            link = config_dir / filename
+            if link.is_symlink() or link.is_file():
+                link.unlink()
+            link.symlink_to(system_gtk_dir / filename)
+
+    log.info(f"Installed Sweet theme at {theme_dir}")
+
+
 def install_firedragon_psd(installation: Installer) -> None:
     psd_dir = installation.target / "usr" / "share" / "psd"
     source = psd_dir / "contrib" / "floorp"
@@ -406,14 +454,6 @@ etc_files_to_write: dict[str, str] = {
         """\
         [Journal]
         SystemMaxUse=50M
-        """
-    ),
-    "etc/udisks2/mount_options.conf": dedent(
-        """\
-        [defaults]
-        # 'ntfs' signature, the new 'ntfs3' kernel driver
-        ntfs:ntfs3_defaults=uid=$UID,gid=$GID
-        ntfs:ntfs3_allow=uid=$UID,gid=$GID,umask,dmask,fmask,iocharset,discard,nodiscard,sparse,nosparse,hidden,nohidden,sys_immutable,showmeta,noshowmeta,prealloc,noprealloc,hide_dot_files,nohide_dot_files,windows_names,nocase,case
         """
     ),
     "etc/udev/rules.d/99-thunderbolt.rules": dedent(
@@ -816,6 +856,7 @@ def noah_install(
             installation, config.auth_config.users, aur_pkgs, nc.sudo_defaults
         )
         create_automount(installation, config.auth_config.users)
+        install_sweet_theme(installation, config.auth_config.users)
         for user in config.auth_config.users:
             if nc.copy_config:
                 nc.copy_config.copy_root_to_mnt(installation.target, user.username)
