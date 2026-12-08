@@ -8,6 +8,7 @@ hardware: list[str] = [
     "dmidecode",
     "dosfstools",
     "exfatprogs",
+    # "fwupd",
     "ntfs-3g",
     "smartmontools",
     "udisks2-btrfs",
@@ -17,33 +18,14 @@ network: list[str] = [
     "aria2",
     "bandwhich",
     "bind",
+    "deluge-gtk",
     "impala",
     "iw",
     "openresolv",
+    # "profile-cleaner",
     "profile-sync-daemon",
     "wireguard-tools",
     "networkmanager",
-]
-media: list[str] = [
-    # "easyeffects",
-    # "inkscape",
-    # "ardour",
-    # "blender",
-    "cava",
-    "gimp",
-    "guvcview",
-    "handbrake-cli",
-    "imv",
-    "mpd",
-    "mpd-mpris",
-    "mpv-mpris",
-    # "obs-studio",
-    "playerctl",
-    "realtime-privileges",
-    "rmpc",
-    "songrec",
-    "wiremix",
-    "yt-dlp",  # for mpv youtube playback
 ]
 monitoring: list[str] = [
     "btop",
@@ -56,6 +38,100 @@ monitoring: list[str] = [
     "powertop",
     "systemctl-tui",
 ]
+language: list[str] = [
+    "hunspell-en_us",
+    "hyphen-en",
+    "tesseract-data-eng",
+    "tesseract-data-rus",
+    "tesseract-data-ukr",
+]
+hyprland: list[str] = [
+    "capitaine-cursors",
+    "cliphist",
+    "fuzzel",
+    "gnome-keyring",
+    "hypridle",
+    "hyprland",
+    "hyprlock",
+    "hyprpicker",
+    "hyprshot",
+    "hyprsunset",
+    "kvantum",
+    "kvantum-qt5",
+    "otf-firamono-nerd",
+    "polkit-gnome",
+    "qt5-wayland",
+    "qt6-wayland",
+    "qt5ct",
+    "qt6ct",
+    "satty",
+    "seahorse",
+    "snixembed",
+    "swappy",
+    "swaync",
+    "swayosd",
+    "awww",
+    "uwsm",
+    "waybar",
+    "xdg-desktop-portal-gnome",
+    "xdg-desktop-portal-hyprland",
+    "xdg-user-dirs",
+    "wl-clip-persist",
+]
+base: list[str] = [
+    "base-devel",
+    "bat-extras",
+    "dust",
+    "eza",
+    "gocryptfs",
+    "keepassxc",
+    "kitty",
+    "less",
+    "man-pages",
+    "mcfly",
+    # "nwg-look",
+    "partitionmanager",
+    "rebuild-detector",
+    "reflector",
+    "ripgrep-all",
+    "starship",
+    "taskwarrior-tui",
+    "trash-cli",
+    "zsh-autocomplete",
+    "zsh-completions",
+    "zsh-syntax-highlighting",
+    "yazi",
+    "gnome-epub-thumbnailer",  # yazi
+    "ouch",  # yazi
+    "fzf",  # yazi
+    "mpc",  # yazi
+    "fd",  # yazi
+    "jq",  # yazi
+    "zoxide",  # yazi
+]
+media: list[str] = [
+    # "ardour",
+    # "blender",
+    "cava",
+    # "easyeffects",
+    "gimp",
+    "guvcview",
+    "handbrake-cli",
+    # "inkscape",
+    "imv",
+    "mpd",
+    "mpd-mpris",
+    "mpv-mpris",
+    # "obs-studio",
+    # "pastel",
+    "playerctl",
+    "realtime-privileges",
+    "rmpc",
+    # "showmethekey",
+    "songrec",
+    "wiremix",
+    "yt-dlp",  # for mpv youtube playback
+]
 coding: list[str] = [
     # ----General----
     "git-zsh-completion",
@@ -65,8 +141,8 @@ coding: list[str] = [
     "lazygit",
     "npm",
     "neovim-lspconfig",
-    "uv",
     "rust",
+    "uv",
     # ----Language Servers----
     "bash-language-server",
     "lua-language-server",
@@ -92,37 +168,6 @@ coding: list[str] = [
     "tree-sitter-python",
     "tree-sitter-rust",
 ]
-hyprland: list[str] = [
-    "cliphist",
-    "fuzzel",
-    "gnome-keyring",
-    "hypridle",
-    "hyprland",
-    "hyprlock",
-    "hyprpicker",
-    "hyprshot",
-    "hyprsunset",
-    "shikane",
-    "kvantum",
-    "kvantum-qt5",
-    "polkit-gnome",
-    "qt5-wayland",
-    "qt6-wayland",
-    "qt5ct",
-    "qt6ct",
-    "satty",
-    "snixembed",
-    "swappy",
-    "swaync",
-    "swayosd",
-    "awww",
-    "uwsm",
-    "waybar",
-    "xdg-desktop-portal-gnome",
-    "xdg-desktop-portal-hyprland",
-    "xdg-user-dirs",
-    "wl-clip-persist",
-]
 personal: list[str] = [
     "archinstall",  # noah
     "python-tomlkit",  # tuned
@@ -133,65 +178,9 @@ personal: list[str] = [
     "python-pyperclip",  # noah
     "python-systemd",  # loggy
     "python-wand",  # wallpaper script
+    "translate-shell",  # GUI translator
     "qrencode",  # qr codes
     "zbar",  # qr codes
-]
-base: list[str] = [
-    "base-devel",
-    "bat-extras",
-    "capitaine-cursors",
-    "deluge-gtk",
-    "dust",
-    "eza",
-    "gocryptfs",
-    "keepassxc",
-    "khal",
-    "kitty",
-    "less",
-    "man-pages",
-    "mcfly",
-    "otf-firamono-nerd",
-    "partitionmanager",
-    "pipe-rename",
-    "rebuild-detector",
-    "reflector",
-    "ripgrep-all",
-    "seahorse",
-    "starship",
-    "taskwarrior-tui",
-    "translate-shell",
-    "trash-cli",
-    "zsh-autocomplete",
-    "zsh-completions",
-    "zsh-syntax-highlighting",
-    "yazi",
-    "gnome-epub-thumbnailer",  # yazi
-    "ouch",  # yazi
-    "fzf",  # yazi
-    "mpc",  # yazi
-    "fd",  # yazi
-    "jq",  # yazi
-    "zoxide",  # yazi
-]
-language: list[str] = [
-    "hunspell-en_us",
-    "hyphen-en",
-    "tesseract-data-eng",
-    "tesseract-data-rus",
-    "tesseract-data-ukr",
-]
-gaming: list[str] = [
-    "gnome-chess",
-    "gnuchess",
-    "lib32-mangohud",
-    "lutris",
-    "mangohud",
-    "mgba-qt",
-    "steam",
-    "umu-launcher",
-    "wine-mono",
-    "wine-staging",
-    "winetricks",
 ]
 office: list[str] = [
     "anki",
@@ -200,6 +189,7 @@ office: list[str] = [
     "csvlens",
     "elinks",
     "isync",
+    "khal",
     "khard",
     "ledger",
     "libreoffice-fresh",
@@ -216,6 +206,26 @@ office: list[str] = [
     # "python-scipy",
     # "python-statsmodels",
 ]
+gaming: list[str] = [
+    "desmume",  # DS emulator
+    # "dolphin-emu",  # Gamecube emulator
+    "gnome-chess",
+    "gnuchess",
+    "lutris",
+    "mangohud",
+    "lib32-mangohud",
+    "mgba-qt",  # GBA emulator
+    # "mupen64plus",  # N64 emulator
+    # "performous",
+    # "plastic",  # NES emulator
+    # "ppsspp",  # PSP emulator
+    "steam",
+    # "snes9x",  # SNES emulator
+    "umu-launcher",
+    "wine-mono",
+    "wine-staging",
+    "winetricks",
+]
 android: list[str] = [
     "kdeconnect",
     "gvfs-mtp",
@@ -229,39 +239,20 @@ ios: list[str] = [
     "gvfs-afc",
     "gvfs-gphoto2",
 ]
-basic_server: list[str] = [
-    "dbeaver",
-    "jdk-openjdk",
-    "mariadb",
-    "python-pymysql",
-]
 earth: list[str] = [
     "python-gpxpy",
     "python-piexif",
     "qgis",
     "stellarium",
 ]
-random: list[str] = [
-    "ugrep",
-    "fwupd",
-    "mtpfs",
-    "pastel",
-    "performous",
-    "radicale",
-    "showmethekey",
-    "profile-cleaner",
-    "localsend",
-    "nwg-look",
-]
-emulators: list[str] = [
-    "desmume",
-    "dolphin-emu",
-    "plastic",
-    "mupen64plus",
-    "ppsspp",
-    "snes9x",
+basic_server: list[str] = [
+    "dbeaver",
+    "jdk-openjdk",
+    "mariadb",
+    "python-pymysql",
 ]
 server: list[str] = [
+    "radicale",
     "termscp",
     "apache",
     "php-apcu",
