@@ -192,7 +192,6 @@ office: list[str] = [
     "msmtp",
     "neomutt",
     "notmuch",
-    "pdfgrep",
     "protonmail-bridge-core",
     "python-matplotlib",
     "qalculate-qt",

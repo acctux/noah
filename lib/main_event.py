@@ -753,7 +753,7 @@ def inst_apparmor(installation: Installer) -> None:
             "etc/apparmor/parser.conf": dedent(
                 """\
                 write-cache
-                cache-loc /etc/apparmor/earlypolicy/
+                cache-loc /etc/apparmor/earlypolicy
                 """
             )
         },
