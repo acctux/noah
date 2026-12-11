@@ -35,7 +35,6 @@ monitoring: list[str] = [
     "keyd",
     "nvtop",
     "logrotate",
-    "powertop",
     "systemctl-tui",
 ]
 language: list[str] = [
@@ -60,14 +59,12 @@ hyprland: list[str] = [
     "kvantum-qt5",
     "otf-firamono-nerd",
     "polkit-gnome",
+    "qt5ct",
     "qt5-wayland",
     "qt6-wayland",
-    "qt5ct",
-    "qt6ct",
     "satty",
     "seahorse",
     "snixembed",
-    "swappy",
     "swaync",
     "swayosd",
     "awww",
@@ -75,7 +72,6 @@ hyprland: list[str] = [
     "waybar",
     "xdg-desktop-portal-gnome",
     "xdg-desktop-portal-hyprland",
-    "xdg-user-dirs",
     "wl-clip-persist",
 ]
 base: list[str] = [
@@ -97,6 +93,7 @@ base: list[str] = [
     "starship",
     "taskwarrior-tui",
     "trash-cli",
+    "xdg-user-dirs",
     "zsh-autocomplete",
     "zsh-completions",
     "zsh-syntax-highlighting",
@@ -137,9 +134,9 @@ coding: list[str] = [
     "git-zsh-completion",
     "github-cli",
     "git-delta",
-    "inotify-tools",  # nvim
+    # "inotify-tools",  # nvim
     "lazygit",
-    "npm",
+    # "npm",  # nvim
     "neovim-lspconfig",
     "rust",
     "uv",
@@ -170,11 +167,9 @@ coding: list[str] = [
 ]
 personal: list[str] = [
     "archinstall",  # noah
-    "python-tomlkit",  # tuned
     "python-dbus-fast",  # loggy
     "python-gnupg",  # noah
     "python-pandas",  # weather
-    "python-pydantic",  # noah
     "python-pyperclip",  # noah
     "python-systemd",  # loggy
     "python-wand",  # wallpaper script
@@ -215,12 +210,8 @@ gaming: list[str] = [
     "mangohud",
     "lib32-mangohud",
     "mgba-qt",  # GBA emulator
-    # "mupen64plus",  # N64 emulator
     # "performous",
-    # "plastic",  # NES emulator
-    # "ppsspp",  # PSP emulator
     "steam",
-    # "snes9x",  # SNES emulator
     "umu-launcher",
     "wine-mono",
     "wine-staging",

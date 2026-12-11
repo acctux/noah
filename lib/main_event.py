@@ -29,8 +29,14 @@ def ufw_post(installation: Installer, ports_to_open: list[str]):
 
 
 def printer_post(installation: Installer):
-    installation.add_additional_packages(["cups-browsed", "simple-scan"])
-    installation.enable_service("avahi-daemon")
+    installation.add_additional_packages(
+        [
+            # "cups-browsed",
+            "simple-scan",
+            # "nss-mdns",
+        ]
+    )
+    # installation.enable_service("avahi-daemon")
 
 
 def tuned_post(installation: Installer):
@@ -86,8 +92,7 @@ def install_nvidia(installation: Installer, has_bat: bool):
         installation.enable_service("nvidia-persistenced")
 
 
-def install_ly(installation: Installer) -> None:
-    profile_handler.install_greeter(installation, GreeterType.Ly)
+def ly_post(installation: Installer) -> None:
     replacements = {
         "animation": "matrix",
         "bg": "0x00101013",
@@ -99,7 +104,7 @@ def install_ly(installation: Installer) -> None:
         "numlock": "true",
         "session_log": ".cache/ly",
     }
-    conf = Path(installation.target / "etc/ly/config.ini")
+    conf = installation.target / "etc" / "ly" / "config.ini"
     lines = conf.read_text().splitlines()
     for i, line in enumerate(lines):
         stripped = line.strip()
@@ -209,7 +214,7 @@ def inst_systemd_oomd(installation: Installer):
     installation.enable_service("systemd-oomd")
 
 
-def install_powertop(installation: Installer):
+def powertop_inst(installation: Installer):
     installation.add_additional_packages("powertop")
     write_etc_file(
         installation.target,
@@ -293,7 +298,6 @@ def install_sweet_theme(installation: Installer, users: list[User]) -> None:
             installation.target / "home" / user.username / ".config" / "gtk-4.0"
         )
         config_dir.mkdir(parents=True, exist_ok=True)
-
         for filename in ("gtk.css", "gtk-dark.css"):
             link = config_dir / filename
             if link.is_symlink() or link.is_file():
@@ -449,7 +453,7 @@ etc_files_to_write: dict[str, str] = {
         net.core.netdev_max_backlog = 4096
         """
     ),
-    "etc/conf.d/pacman-contrib": 'PACCACHE_ARGS="-k 2"\n',
+    "etc/conf.d/pacman-contrib": 'PACCACHE_ARGS="-k2"\n',
     "etc/systemd/journald.conf.d/00-journal-size.conf": dedent(
         """\
         [Journal]
@@ -479,7 +483,6 @@ def hide_apps(installation: Installer, user: str, apps_to_hide: list[str]):
     for app in apps_to_hide:
         file_p = f"home/{user}/.local/share/applications/{app}.desktop"
         (installation.target / file_p).write_text("[Desktop Entry]\nNoDisplay=true\n")
-        installation.chown(user, f"/{file_p}")
 
 
 def create_automount(installation: Installer, users: list[User]):
@@ -566,10 +569,9 @@ def user_service(
 
 def mpd_tmpfiles(installation: Installer, user: str) -> None:
     cache = f"home/{user}/.cache/"
-    dir_path = installation.target / cache / "mpd/playlists"
+    dir_path = installation.target / cache / "mpd" / "playlists"
     dir_path.mkdir(parents=True, exist_ok=True)
     dir_path.chmod(0o755)
-    installation.arch_chroot(f"chown -R {user}:{user} /{cache}")
 
 
 def aur_and_remove_root(
@@ -680,6 +682,19 @@ def set_etc_default(mnt: Path) -> None:
     default_limine.write_text("\n".join(content) + "\n")
 
 
+def write_limine_opt(
+    installation: Installer, filename: str, kernel_params: str, mkinit: bool = True
+) -> None:
+    """Writes a kernel command line option to limine-entry-tool configuration."""
+    output_dir = installation.target / "etc" / "limine-entry-tool.d"
+    output_dir.mkdir(parents=True, exist_ok=True)
+    target_file = output_dir / f"{filename}.conf"
+    target_file.write_text(f"KERNEL_CMDLINE[default]+={kernel_params}\n")
+    log.info(f"Wrote extra option '{kernel_params}' to {target_file}")
+    if mkinit:
+        installation.arch_chroot("limine-mkinitcpio")
+
+
 def set_default_cmdline(installation: Installer) -> None:
     limine_conf = installation.target / "boot" / "EFI" / "arch-limine" / "limine.conf"
     if not limine_conf.exists():
@@ -690,7 +705,7 @@ def set_default_cmdline(installation: Installer) -> None:
         if line.startswith("cmdline:"):
             cmdline = line.split(":", 1)[1].strip()
             log.info(f"Retrieved cmdline: {cmdline}")
-    write_limine_opt(installation, "original_flags", cmdline, run_refresh=True)
+    write_limine_opt(installation, "original_flags", cmdline, mkinit=True)
 
 
 def limine_post(installation: Installer) -> None:
@@ -724,19 +739,6 @@ def update_existing_snapper_files(target_root: Path, profile: SnapperProfile) ->
 ###################################
 # 2. SUBSYSTEM MODULES
 ###################################
-def write_limine_opt(
-    installation: Installer, filename: str, kernel_params: str, run_refresh: bool = True
-) -> None:
-    """Writes a kernel command line option to limine-entry-tool configuration."""
-    output_dir = installation.target / "etc" / "limine-entry-tool.d"
-    output_dir.mkdir(parents=True, exist_ok=True)
-    target_file = output_dir / f"{filename}.conf"
-    target_file.write_text(f"KERNEL_CMDLINE[default]+={kernel_params}\n")
-    log.info(f"Wrote extra option '{kernel_params}' to {target_file}")
-    if run_refresh:
-        installation.arch_chroot("limine-mkinitcpio")
-
-
 def inst_apparmor(installation: Installer) -> None:
     installation.add_additional_packages(["apparmor", "apparmor.d-git"])
     write_limine_opt(
@@ -759,76 +761,26 @@ def inst_apparmor(installation: Installer) -> None:
     installation.enable_service("apparmor")
 
 
-def inst_plymouth(installation: Installer) -> None:
-    installation.add_additional_packages("plymouth")
-    write_limine_opt(installation, "plymouth", "quiet splash", False)
-    modify_mkinit(installation.target, "plymouth", "kms")
-
-
 ###################################
 # MAIN NOAH
 ###################################
 def noah_install(
-    installation: Installer,
-    config: ArchConfig,
-    nc: NoahConfig,
-    script_d: Path,
+    installation: Installer, config: ArchConfig, nc: NoahConfig, script_d: Path
 ) -> None:
-    install_ly(installation)
+    if config.profile_config and config.profile_config.greeter == GreeterType.Ly:
+        ly_post(installation)
     sys_info = SysInfo()
     if sys_info.has_amd_graphics():
+        if (
+            config.profile_config
+            and config.profile_config.gfx_driver == GfxDriver.AmdOpenSource
+        ):
+            return
         profile_handler.install_gfx_driver(installation, GfxDriver.AmdOpenSource)
     if sys_info.has_nvidia_graphics():
         install_nvidia(installation, sys_info.has_battery())
     cpu_blacklist(installation, sys_info)
-    if conf := config.app_config:
-        if (
-            conf.power_management_config
-            and conf.power_management_config.power_management == PowerManagement.TUNED
-        ):
-            tuned_post(installation)
-        if conf.firewall_config and conf.firewall_config.firewall == Firewall("ufw"):
-            ufw_post(installation, ["KDEConnect", "Deluge", "51820/udp"])
-        if conf.print_service_config:
-            printer_post(installation)
-    if config.disk_config:
-        if btrfs_opts := config.disk_config.has_default_btrfs_vols():
-            installation.enable_service(
-                ["btrfs-scrub@-.timer", "btrfs-scrub@home.timer"]
-            )
-    if (
-        config.bootloader_config
-        and config.bootloader_config.bootloader == Bootloader.Limine
-        and not config.bootloader_config.uki
-    ):
-        limine_post(installation)
-        inst_apparmor(installation)
-        inst_plymouth(installation)
-        if btrfs_opts:
-            installation.setup_btrfs_snapshot(SnapshotType.Snapper, Bootloader.Limine)
-            if nc.snapper_config:
-                for snap_profile in nc.snapper_config.profiles:
-                    update_existing_snapper_files(installation.target, snap_profile)
-            installation.add_additional_packages("limine-snapper-sync")
-            modify_mkinit(
-                installation.target, hook="btrfs-overlayfs", after_hook="filesystems"
-            )
-        log.info("Refreshing limine-mkinitcpio hooks.")
-        installation.arch_chroot("limine-mkinitcpio")
 
-    inst_systemd_oomd(installation)
-    install_powertop(installation)
-    write_etc_file(installation.target, network_files)
-    write_etc_file(installation.target, etc_files_to_write)
-    kde_fuse_and_nss(installation.target)
-    if nc.firefox_browser:
-        set_extensions(installation.target, nc.firefox_browser)
-        if nc.firefox_browser == "firedragon":
-            install_firedragon_psd(installation)
-    sysinfo_file_copy(installation, script_d)
-    install_icons(installation)
-    if nc.logitech_mouse:
-        install_logid(installation, script_d)
     if config.swap and config.swap.enabled:
         write_etc_file(
             installation.target,
@@ -851,28 +803,89 @@ def noah_install(
                 ),
             },
         )
+
+    if app_conf := config.app_config:
+        if (
+            app_conf.power_management_config
+            and app_conf.power_management_config.power_management
+            == PowerManagement.TUNED
+        ):
+            tuned_post(installation)
+        if (
+            app_conf.firewall_config
+            and app_conf.firewall_config.firewall == Firewall.UFW
+        ):
+            ufw_post(installation, ["KDEConnect", "Deluge", "51820/udp"])
+        if app_conf.print_service_config and app_conf.print_service_config.enabled:
+            printer_post(installation)
+
+    snapper = False
+    if disk_conf := config.disk_config:
+        if disk_conf.has_default_btrfs_vols():
+            installation.enable_service(
+                ["btrfs-scrub@-.timer", "btrfs-scrub@home.timer"]
+            )
+
+        if (
+            disk_conf.btrfs_options
+            and disk_conf.btrfs_options.snapshot_config
+            and disk_conf.btrfs_options.snapshot_config.snapshot_type
+            == SnapshotType.Snapper
+        ):
+            snapper = True
+            if nc.snapper_config:
+                for snap_prof in nc.snapper_config.profiles:
+                    update_existing_snapper_files(installation.target, snap_prof)
+    if (
+        config.bootloader_config
+        and config.bootloader_config.bootloader == Bootloader.Limine
+        and not config.bootloader_config.uki
+    ):
+        limine_post(installation)
+        inst_apparmor(installation)
+        if snapper:
+            installation.add_additional_packages("limine-snapper-sync")
+            modify_mkinit(
+                installation.target, "btrfs-overlayfs", after_hook="filesystems"
+            )
+        log.info("Refreshing limine-mkinitcpio hooks.")
+        installation.arch_chroot("limine-mkinitcpio")
+
+    write_etc_file(installation.target, network_files)
+    write_etc_file(installation.target, etc_files_to_write)
+    kde_fuse_and_nss(installation.target)
+    inst_systemd_oomd(installation)
+    powertop_inst(installation)
+    sysinfo_file_copy(installation, script_d)
+    install_icons(installation)
+    if nc.logitech_mouse:
+        install_logid(installation, script_d)
+    if nc.firefox_browser:
+        set_extensions(installation.target, nc.firefox_browser)
+        if nc.firefox_browser == "firedragon":
+            install_firedragon_psd(installation)
+
     if config.auth_config and config.auth_config.users:
-        aur_and_remove_root(
-            installation, config.auth_config.users, aur_pkgs, nc.sudo_defaults
-        )
-        create_automount(installation, config.auth_config.users)
-        install_sweet_theme(installation, config.auth_config.users)
-        for user in config.auth_config.users:
+        users = config.auth_config.users
+        aur_and_remove_root(installation, users, aur_pkgs, nc.sudo_defaults)
+        create_automount(installation, users)
+        install_sweet_theme(installation, users)
+        for user in users:
+            name = user.username
             if nc.copy_config:
-                nc.copy_config.copy_root_to_mnt(installation.target, user.username)
-            auto_add_user_groups(installation, user.username, config.packages)
-            installation.arch_chroot("xdg-user-dirs-update", user.username)
+                nc.copy_config.copy_root_to_mnt(installation.target, name)
+            auto_add_user_groups(installation, name, config.packages)
+            installation.arch_chroot("xdg-user-dirs-update", name)
             if nc.apps_to_hide:
-                hide_apps(installation, user.username, nc.apps_to_hide)
-            user_service(installation, user.username, nc.terminal, script_d)
-            mpd_tmpfiles(installation, user.username)
+                hide_apps(installation, name, nc.apps_to_hide)
+            user_service(installation, name, nc.terminal, script_d)
+            mpd_tmpfiles(installation, name)
             if nc.user_services_config and nc.user_services_config.services:
                 for serv in nc.user_services_config.services:
-                    enable_user_serv(installation, serv, user.username)
-            installation.arch_chroot(
-                f"chown -R {user.username}:{user.username} /home/{user.username}"
-            )
+                    enable_user_serv(installation, serv, name)
+            installation.arch_chroot(f"chown -R {name}:{name} /home/{name}")
         installation.arch_chroot("chown -R root:root /usr/lib/systemd/user")
+
     if nc.disable_svcs:
         installation.disable_service(nc.disable_svcs)
     if nc.mask_svcs:

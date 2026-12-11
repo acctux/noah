@@ -4,6 +4,7 @@ base_chaotic_pkgs: list[str] = [
     "firedragon",
     "octopi",
     "paru",
+    "qt6ct-kde",
 ]
 additional_chaotic_pkgs: list[str] = [
     "ayugram-desktop-git",

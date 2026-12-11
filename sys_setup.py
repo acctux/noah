@@ -67,7 +67,7 @@ def perform_installation(
     mirror_list_handler: MirrorListHandler,
     auth_handler: AuthenticationHandler,
     application_handler: ApplicationHandler,
-    nc: NoahConfig,
+    noah_conf: NoahConfig,
 ) -> None:
     """
     Performs the installation steps on a block device.
@@ -121,7 +121,7 @@ def perform_installation(
                 mirror_list_handler, mirror_config, on_target=False
             )
 
-        min_install_pre(nc)
+        min_install_pre(noah_conf)
         installation.minimal_installation(
             optional_repositories=optional_repositories,
             mkinitcpio=run_mkinitcpio,
@@ -129,7 +129,7 @@ def perform_installation(
             locale_config=locale_config,
             pacman_config=config.pacman_config,
         )
-        min_install_post(installation, nc)
+        min_install_post(installation, noah_conf)
 
         if mirror_config := config.mirror_config:
             installation.set_mirrors(mirror_list_handler, mirror_config, on_target=True)
@@ -210,7 +210,7 @@ def perform_installation(
         if cc := config.custom_commands:
             run_custom_user_commands(cc, installation)
 
-        noah_install(installation, config, nc, Path(__file__).resolve().parent)
+        noah_install(installation, config, noah_conf, Path(__file__).resolve().parent)
         installation.genfstab()
 
         debug(f"Disk states after installing:\n{disk_layouts()}")
@@ -242,7 +242,7 @@ def main(arch_config_handler: ArchConfigHandler | None = None) -> None:
         verbose=arch_config_handler.args.verbose,
     )
 
-    arch_config_handler, nc = init_setup(arch_config_handler)
+    arch_config_handler, noah_conf = init_setup(arch_config_handler)
 
     if not arch_config_handler.args.silent:
         show_menu(arch_config_handler, mirror_list_handler)
@@ -286,7 +286,7 @@ def main(arch_config_handler: ArchConfigHandler | None = None) -> None:
         mirror_list_handler,
         AuthenticationHandler(),
         ApplicationHandler(),
-        nc,
+        noah_conf,
     )
 
 
