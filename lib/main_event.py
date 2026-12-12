@@ -372,6 +372,10 @@ def kde_fuse_and_nss(mnt_point: Path) -> None:
         "hosts:",
         "hosts: mymachines mdns_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] files myhostname dns",
     )
+    kde_autostart = (
+        mnt_point / "etc" / "xdg" / "autostart" / "org.kde.kdeconnect.daemon.desktop"
+    )
+    kde_autostart.unlink()
 
 
 ###################################
@@ -407,6 +411,7 @@ network_files: dict[str, str] = {
         """\
         resolv_conf=/etc/resolv.conf
         name_servers="::1 127.0.0.1"
+        resolv_conf_options="edns0 trust-ad"
         """
     ),
     "etc/NetworkManager/conf.d/rc-manager.conf": dedent(
@@ -435,6 +440,7 @@ network_files: dict[str, str] = {
                 2606:4700:4700::1111;
                 2606:4700:4700::1001;
             };
+            dnssec-validation auto;
         };
         """
     ),

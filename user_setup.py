@@ -169,14 +169,11 @@ class GitManager:
 
     def __init__(self, HOME: Path):
         self.home_path = HOME
-        self.ssh_dir = HOME / ".ssh"
-        self.known_hosts_file = self.ssh_dir / "known_hosts"
+        self.known_hosts_file = HOME / ".ssh" / "known_hosts"
 
     def _run(self, cmd: list[str], check: bool = True) -> str:
-        result = subprocess.run(
-            cmd, text=True, capture_output=True, check=check
-        ).stdout.strip()
-        return result
+        result = subprocess.run(cmd, text=True, capture_output=True, check=check)
+        return result.stdout.strip() or result.stderr.strip()
 
     ############################
     # SSH / GitHub
@@ -186,19 +183,32 @@ class GitManager:
             self.ssh_socket_dir.mkdir(parents=True, exist_ok=True)
             self._run(["systemctl", "--user", "enable", "gcr-ssh-agent.socket"])
             self._run(["systemctl", "--user", "start", "gcr-ssh-agent.socket"])
-        self._run(["ssh-add", str(key_path)], check=True)
+        env = os.environ.copy()
+        env["SSH_ASKPASS"] = "/usr/lib/seahorse/ssh-askpass"
+        env["SSH_ASKPASS_REQUIRE"] = "force"
+        result = subprocess.run(
+            ["ssh-add", str(key_path)],
+            text=True,
+            capture_output=True,
+            check=True,
+            env=env,
+        ).stdout.strip()
         log.info(f"SSH identity processed for: {key_path}")
-        result = self._run(["ssh-add", "-l"], check=False)
-        lines = result.splitlines()
-        if not lines:
-            log.error("Cannot scan user metadata without active SSH session.")
+
+        identity_line = next(
+            line for line in result.splitlines() if line.startswith("Identity added: ")
+        )
+        if not identity_line or "(" not in identity_line or ")" not in identity_line:
+            log.error("Could not extract an email from ssh-add output.")
             return
-        my_email = lines[0].split()[2]
+
+        my_email = identity_line.split("(", 1)[1].rsplit(")", 1)[0].strip()
         self._run(["git", "config", "--global", "user.email", my_email])
+
         my_name = input("Enter your global git user.name profile identity: ").strip()
         self._run(["git", "config", "--global", "user.name", my_name])
         log.info(f"Created Git configuration: {my_name} <{my_email}>")
-        self.ssh_dir.mkdir(parents=True, exist_ok=True)
+
         scan = self._run(["ssh-keyscan", "-H", "github.com"], check=True)
         if scan:
             self.known_hosts_file.write_text(scan)

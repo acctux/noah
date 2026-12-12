@@ -10,9 +10,9 @@ from archinstall.lib.installer import Installer
 def modify_pacman_conf(
     mnt_point: Path | None, no_extracts: list[str] | None = None, value: int = 10
 ) -> None:
-    no_extracts_line = "#NoExtract"
+    no_extracts_lines = ["#NoExtract"]
     if no_extracts:
-        no_extracts_line = f"NoExtract = {' '.join(no_extracts)}"
+        no_extracts_lines = [f"NoExtract = {item}" for item in no_extracts]
     pacman_conf = (
         (mnt_point / "etc/pacman.conf") if mnt_point else Path("/etc/pacman.conf")
     )
@@ -28,7 +28,8 @@ def modify_pacman_conf(
             if content[i + 1] != "ILoveCandy":
                 content.insert(i + 1, "ILoveCandy")
         elif stripped.startswith(("#NoExtract", "NoExtract")):
-            content[i] = no_extracts_line
+            content[i : i + 1] = no_extracts_lines
+            i += len(no_extracts_lines) - 1
         elif stripped == "[chaotic-aur]":
             del content[i : i + 2]
             continue
@@ -42,21 +43,19 @@ def modify_pacman_conf(
 
 def handle_reflector(mnt: Path | None, options: list[str] | None):
     if not options:
-        opts = [
+        options = [
             "--protocol https",
             "--latest 25",
             "--sort rate",
             "--number 3",
             "--save /etc/pacman.d/mirrorlist",
         ]
-    else:
-        opts = options
     if mnt:
         copy_it(Path("/etc/pacman.d/mirrorlist"), mnt / "etc/pacman.d/mirrorlist")
-        write_etc_file(mnt, {"etc/xdg/reflector/reflector.conf": "\n".join(opts)})
+        write_etc_file(mnt, {"etc/xdg/reflector/reflector.conf": "\n".join(options)})
     else:
         cmd = []
-        for opt in opts:
+        for opt in options:
             for part in opt.split():
                 cmd.append(part.strip())
         run_dmc(["reflector"] + cmd)

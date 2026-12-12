@@ -81,7 +81,11 @@ noah_json = {
         + pc.additional_chaotic_pkgs
         + pc.game_chaotic_pkgs
     ),
-    "no_extracts": ["usr/share/icons/capitaine-cursors/*"],
+    "no_extracts": [
+        "usr/share/icons/capitaine-cursors/*",
+        "etc/apparmor.d/mbsync",
+        "etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop",
+    ],
     "copy_config": [
         {
             "type": "gpg",
