@@ -31,39 +31,12 @@ def ufw_post(installation: Installer, ports_to_open: list[str]):
 def printer_post(installation: Installer):
     installation.add_additional_packages(
         [
-            # "cups-browsed",
+            "nss-mdns",  # may or may not be necessary
             "simple-scan",
-            # "nss-mdns",
+            "system-config-printer",
         ]
     )
-    # installation.enable_service("avahi-daemon")
-
-
-def tuned_post(installation: Installer):
-    write_etc_file(
-        mnt_point=installation.target,
-        files_to_write={
-            "etc/tuned/ppd.conf": dedent(
-                """\
-                [main]
-                # The default PPD profile
-                default=power-saver
-                battery_detection=true
-                sysfs_acpi_monitor=true
-
-                [profiles]
-                # PPD = TuneD
-                power-saver=laptop-battery-powersave
-                balanced=laptop-ac-powersave
-                performance=balanced
-
-                [battery]
-                # PPD = TuneD
-                balanced=balanced-battery
-                """
-            ),
-        },
-    )
+    installation.enable_service("avahi-daemon")
 
 
 def install_nvidia(installation: Installer, has_bat: bool):
@@ -73,7 +46,7 @@ def install_nvidia(installation: Installer, has_bat: bool):
     nvidia_files: dict[str, str] = {
         "etc/modprobe.d/nvidia.conf": dedent(
             """\
-            options nvidia NVreg_EnableS0ixPowerManagement=1 NVreg_DynamicPowerManagement=0x02
+            options nvidia NVreg_EnableS0ixPowerManagement=1
             """
         ),
         "etc/udev/rules.d/99-gpu-symlinks.rules": dedent(
@@ -226,7 +199,7 @@ def powertop_inst(installation: Installer):
 
                 [Service]
                 Type=oneshot
-                ExecStartPre=/usr/bin/sleep 2
+                RemainAfterExit=yes
                 ExecStart=/usr/bin/powertop --auto-tune
 
                 [Install]
@@ -372,52 +345,17 @@ def kde_fuse_and_nss(mnt_point: Path) -> None:
         "hosts:",
         "hosts: mymachines mdns_minimal [NOTFOUND=return] resolve [!UNAVAIL=return] files myhostname dns",
     )
-    kde_autostart = (
-        mnt_point / "etc" / "xdg" / "autostart" / "org.kde.kdeconnect.daemon.desktop"
-    )
-    kde_autostart.unlink()
 
 
 ###################################
 # FILES
 ###################################
 network_files: dict[str, str] = {
-    "etc/iwd/main.conf": dedent(
-        """\
-        [Network]
-        NameResolvingService=resolvconf
-        """
-    ),
-    "etc/systemd/system/iwd.service.d/50-resolvconf.conf": dedent(
-        """\
-        [Service]
-        RuntimeDirectory=resolvconf
-        ReadWritePaths=/etc/resolv.conf
-        """
-    ),
-    "etc/systemd/network/20-usb-tether.network": dedent(
-        """\
-        [Match]
-        Name=enp*
-
-        [Network]
-        DHCP=yes
-
-        [DHCPv4]
-        RouteMetric=100
-        """
-    ),
     "etc/resolvconf.conf": dedent(
         """\
         resolv_conf=/etc/resolv.conf
         name_servers="::1 127.0.0.1"
         resolv_conf_options="edns0 trust-ad"
-        """
-    ),
-    "etc/NetworkManager/conf.d/rc-manager.conf": dedent(
-        """\
-        [main]
-        rc-manager=resolvconf
         """
     ),
     "etc/named.conf": dedent(
@@ -444,6 +382,46 @@ network_files: dict[str, str] = {
         };
         """
     ),
+    "etc/chrony.conf": dedent(
+        """\
+        pool 2.arch.pool.ntp.org iburst
+        driftfile /var/lib/chrony/drift
+        rtcsync
+        makestep 1.0 3
+        leapseclist /usr/share/zoneinfo/leap-seconds.list
+        """
+    ),
+    "etc/systemd/network/20-usb-tether.network": dedent(
+        """\
+        [Match]
+        Name=enp*
+
+        [Network]
+        DHCP=yes
+
+        [DHCPv4]
+        RouteMetric=100
+        """
+    ),
+    "etc/iwd/main.conf": dedent(
+        """\
+        [Network]
+        NameResolvingService=resolvconf
+        """
+    ),
+    "etc/systemd/system/iwd.service.d/50-resolvconf.conf": dedent(
+        """\
+        [Service]
+        RuntimeDirectory=resolvconf
+        ReadWritePaths=/etc/resolv.conf
+        """
+    ),
+    "etc/NetworkManager/conf.d/rc-manager.conf": dedent(
+        """\
+        [main]
+        rc-manager=resolvconf
+        """
+    ),
 }
 etc_files_to_write: dict[str, str] = {
     "etc/sysctl.d/99-sysctl.conf": dedent(
@@ -459,6 +437,12 @@ etc_files_to_write: dict[str, str] = {
         net.core.netdev_max_backlog = 4096
         """
     ),
+    # "etc/udev/rules.d/powersave.rules": dedent(
+    #     """\
+    #     SUBSYSTEM=="power_supply", ATTR{online}=="0", RUN+="/path/to/your/script true"
+    #     SUBSYSTEM=="power_supply", ATTR{online}=="1", RUN+="/path/to/your/script false"
+    #     """
+    # ),
     "etc/conf.d/pacman-contrib": 'PACCACHE_ARGS="-k2"\n',
     "etc/systemd/journald.conf.d/00-journal-size.conf": dedent(
         """\
@@ -491,35 +475,23 @@ def hide_apps(installation: Installer, user: str, apps_to_hide: list[str]):
         (installation.target / file_p).write_text("[Desktop Entry]\nNoDisplay=true\n")
 
 
-def create_automount(installation: Installer, users: list[User]):
-    etc_file = {
-        "etc/polkit-1/rules.d/49-rules.rules": dedent(
+def polkit_rules(installation: Installer):
+    polkit_files = {
+        "etc/polkit-1/rules.d/49-timezone.rules": dedent(
             """\
             polkit.addRule(function(action, subject) {
-                if (
-                    subject.isInGroup("storage") &&
-                    (
-                        action.id == "org.freedesktop.udisks2.filesystem-mount" ||
-                        action.id == "org.freedesktop.udisks2.filesystem-mount-system" ||
-                        action.id == "org.freedesktop.udisks2.encrypted-unlock" ||
-                        action.id == "org.freedesktop.udisks2.encrypted-unlock-system"
-                    )
-                ) {
-                    return polkit.Result.YES;
-                }
-                if (
-                    action.id === "org.kde.kpmcore.externalcommand.init" &&
-                    subject.isInGroup("wheel")
-                ) {
+                if (action.id === "org.freedesktop.timedate1.set-timezone") {
                     return polkit.Result.YES;
                 }
             });
             """
-        )
+        ),
     }
-    write_etc_file(installation.target, etc_file)
-    for user in users:
-        installation.arch_chroot(f"usermod -aG storage {user.username}")
+    write_etc_file(installation.target, polkit_files)
+
+    for path in polkit_files:
+        installation.arch_chroot(f"chown root:polkitd /{path}")
+        installation.arch_chroot(f"chmod 0640 /{path}")
 
 
 def enable_user_serv(installation: Installer, unit: UserService, username: str) -> None:
@@ -812,12 +784,6 @@ def noah_install(
 
     if app_conf := config.app_config:
         if (
-            app_conf.power_management_config
-            and app_conf.power_management_config.power_management
-            == PowerManagement.TUNED
-        ):
-            tuned_post(installation)
-        if (
             app_conf.firewall_config
             and app_conf.firewall_config.firewall == Firewall.UFW
         ):
@@ -859,6 +825,7 @@ def noah_install(
 
     write_etc_file(installation.target, network_files)
     write_etc_file(installation.target, etc_files_to_write)
+    polkit_rules(installation)
     kde_fuse_and_nss(installation.target)
     inst_systemd_oomd(installation)
     powertop_inst(installation)
@@ -874,7 +841,6 @@ def noah_install(
     if config.auth_config and config.auth_config.users:
         users = config.auth_config.users
         aur_and_remove_root(installation, users, aur_pkgs, nc.sudo_defaults)
-        create_automount(installation, users)
         install_sweet_theme(installation, users)
         for user in users:
             name = user.username

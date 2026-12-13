@@ -354,22 +354,56 @@ def scrcpy_setup(port: int = 5555) -> None:
 ############################
 # SYSTEM COMPONENT FLOWS
 ############################
-def fix_network_stack() -> None:
-    def iwctl_scan():
+def net_stack_and_chrony() -> None:
+    def iwctl_scan() -> bool:
         result = run_dmc(["sudo", "iwctl", "station", "wlan0", "scan"], check=False)
         time.sleep(10)
         return result.returncode == 0 if result else False
 
     run_dmc(["rfkill", "unblock", "wlan"])
     run_dmc(["rfkill", "unblock", "bluetooth"])
-    if Path("/etc/resolv.conf").is_symlink() and not ping():
-        run_dmc(["sudo", "rm", "/etc/resolv.conf"])
-        run_dmc(["sudo", "resolvconf", "-u"])
-        run_dmc(["sudo", "systemctl", "restart", "iwd"])
+    while not ping():
+        if Path("/etc/resolv.conf").is_symlink() and not ping():
+            run_dmc(["sudo", "rm", "/etc/resolv.conf"])
+            run_dmc(["sudo", "resolvconf", "-u"])
+            run_dmc(["sudo", "systemctl", "restart", "iwd"])
+            time.sleep(5)
+
+    if not iwctl_scan():
+        time.sleep(10)
+        iwctl_scan()
         time.sleep(5)
-        if not iwctl_scan():
-            time.sleep(10)
-            iwctl_scan()
+    run_dmc(["sudo", "systemctl", "disable", "--now", "systemd-timesyncd"])
+    run_dmc(["sudo", "systemctl", "enable", "--now", "chronyd"])
+    run_dmc(["sudo", "systemctl", "enable", "--now", "chrony-wait"])
+
+
+############################
+# TEST: CUPS
+############################
+def print_avahi_ipps():
+    address = None
+    port = None
+    resource = None
+
+    for line in subprocess.run(
+        ["avahi-browse", "-rt", "_ipps._tcp"],
+        capture_output=True,
+        text=True,
+        check=True,
+    ).stdout.splitlines():
+        line = line.strip()
+        if line.startswith("address = [") and address is None:
+            address = line.removeprefix("address = [").split("]", 1)[0]
+        elif line.startswith("port = [") and port is None:
+            port = line.removeprefix("port = [").split("]", 1)[0]
+        elif resource is None and '"rp=' in line:
+            resource = line.split('"rp=', 1)[1].split('"', 1)[0]
+
+    if address is None or port is None or resource is None:
+        raise ValueError("Could not find address, port, and rp in avahi output")
+
+    print(f"ipps://{address}:{port}/{resource.lstrip('/')}")
 
 
 ############################
@@ -382,7 +416,7 @@ def user_setup() -> None:
     if shutil.which("zsh"):
         run_dmc(["chsh", "-s", "/usr/bin/zsh"], interactive=True)
         (HOME / ".local" / "share" / "zsh").mkdir(parents=True, exist_ok=True)
-    fix_network_stack()
+    net_stack_and_chrony()
     if shutil.which("mariadb"):
         enable_mariadb()
     nc = NoahConfig.from_config(noah_json)

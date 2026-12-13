@@ -12,7 +12,7 @@ archinstall_json = {
                 "ttf-liberation",
             ]
         },
-        "power_management_config": {"power_management": "tuned"},
+        # "power_management_config": {"power_management": "tuned"},
         "print_service_config": {"enabled": True},
     },
     "archinstall-language": "English",
@@ -43,14 +43,25 @@ archinstall_json = {
         + pp.personal
         + pc.base_chaotic_pkgs
     ),
-    "pacman_config": {"color": True, "parallel_downloads": 10},
+    "pacman_config": {
+        "color": True,
+        "parallel_downloads": 10,
+    },
     "profile_config": {
         "gfx_driver": "AMD / ATI (open-source)",
         "greeter": "ly",
         "profile": {"main": ["Minimal"]},
     },
-    "services": ["iwd", "named", "systemd-networkd", "paccache.timer"],
-    "swap": {"algorithm": "zstd", "enabled": True},
+    "services": [
+        "iwd",
+        "named",
+        "systemd-networkd",
+        "paccache.timer",
+    ],
+    "swap": {
+        "algorithm": "zstd",
+        "enabled": True,
+    },
     "timezone": "US/Eastern",
     "version": "4.3",
 }

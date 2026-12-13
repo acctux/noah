@@ -86,16 +86,17 @@ def get_device(min_gb: int = 20) -> str:
 
 def auto_services(base_pkgs: list[str]) -> list[str]:
     pkg_srvs = {
-        "ananicy-cpp": ["ananicy-cpp"],
-        "logrotate": ["logrotate.timer"],
-        "man-db": ["man-db.timer"],
-        "reflector": ["reflector.timer"],
-        "swayosd": ["swayosd-libinput-backend"],
+        "ananicy-cpp": "ananicy-cpp",
+        "logrotate": "logrotate.timer",
+        "man-db": "man-db.timer",
+        "reflector": "reflector.timer",
+        "swayosd": "swayosd-libinput-backend",
+        "tuned": "tuned",
     }
     srvcs_to_enable = []
     for pkg, srv in pkg_srvs.items():
-        if pkg in base_pkgs:
-            srvcs_to_enable.extend(srv)
+        if pkg in base_pkgs and srv not in srvcs_to_enable:
+            srvcs_to_enable.append(srv)
     return srvcs_to_enable
 
 

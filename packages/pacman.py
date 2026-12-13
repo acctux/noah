@@ -11,6 +11,7 @@ hardware: list[str] = [
     # "fwupd",
     "ntfs-3g",
     "smartmontools",
+    "tuned",
     "udisks2-btrfs",
     "usb_modeswitch",
 ]
