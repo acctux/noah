@@ -46,12 +46,7 @@ def get_device(min_gb: int = 20) -> str:
 
     data = json.loads(
         subprocess.check_output(
-            [
-                "lsblk",
-                "-J",
-                "-o",
-                "NAME,SIZE,FSTYPE,MOUNTPOINT,TYPE",
-            ]
+            ["lsblk", "-J", "-o", "NAME,SIZE,FSTYPE,MOUNTPOINT,TYPE"]
         )
     )
     candidates = []

@@ -240,6 +240,7 @@ class NoahConfig:
     apps_to_hide: list[str] | None = None
     no_extracts: list[str] | None = None
     yazi_plugins: list[str] | None = None
+    firefox_extensions: list[str] | None = None
     xdg_dirs: dict[str, str] | None = None
     dirs_icons: dict[str, str] | None = None
     git_repos_config: GitReposConfiguration | None = None
@@ -299,6 +300,9 @@ class NoahConfig:
 
         if "yazi_plugins" in args:
             noah.yazi_plugins = args["yazi_plugins"]
+
+        if "firefox_extensions" in args:
+            noah.yazi_plugins = args["firefox_extensions"]
 
         if "xdg_dirs" in args:
             noah.dirs_icons = args["xdg_dirs"]

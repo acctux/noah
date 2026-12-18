@@ -1,19 +1,32 @@
 import packages.chaotic as pc
 import packages.pacman as pp
 
+# ==================================================
+# Arch Install Config
+# ==================================================
 archinstall_json = {
     "app_config": {
-        "audio_config": {"audio": "pipewire"},
-        "bluetooth_config": {"enabled": True},
-        "firewall_config": {"firewall": "ufw"},
+        "audio_config": {
+            "audio": "pipewire",
+        },
+        "bluetooth_config": {
+            "enabled": True,
+        },
+        "firewall_config": {
+            "firewall": "ufw",
+        },
         "fonts_config": {
             "fonts": [
                 "noto-fonts-emoji",
                 "ttf-liberation",
             ]
         },
-        # "power_management_config": {"power_management": "tuned"},
-        "print_service_config": {"enabled": True},
+        # "power_management_config": {
+        #     "power_management": "tuned",
+        # },
+        "print_service_config": {
+            "enabled": True,
+        },
     },
     "archinstall-language": "English",
     "bootloader_config": {
@@ -23,14 +36,20 @@ archinstall_json = {
         "plymouth": "bgrt",
     },
     "hostname": "yulia",
-    "kernels": ["linux"],
+    "kernels": [
+        "linux",
+    ],
     "locale_config": {
         "kb_layout": "us",
         "sys_enc": "UTF-8",
         "sys_lang": "en_US.UTF-8",
     },
-    "optional_repositories": ["multilib"],
-    "network_config": {"type": "iso"},
+    "optional_repositories": [
+        "multilib",
+    ],
+    "network_config": {
+        "type": "iso",
+    },
     "ntp": True,
     "packages": (
         pp.base
@@ -50,7 +69,11 @@ archinstall_json = {
     "profile_config": {
         "gfx_driver": "AMD / ATI (open-source)",
         "greeter": "ly",
-        "profile": {"main": ["Minimal"]},
+        "profile": {
+            "main": [
+                "Minimal",
+            ]
+        },
     },
     "services": [
         "iwd",
@@ -65,6 +88,10 @@ archinstall_json = {
     "timezone": "US/Eastern",
     "version": "4.3",
 }
+
+# ==================================================
+# Noah Config
+# ==================================================
 noah_json = {
     "parallel_downloads": 10,
     "logitech_mouse": True,
@@ -79,8 +106,13 @@ noah_json = {
         "--number 3",
         "--save /etc/pacman.d/mirrorlist",
     ],
-    "disable_svcs": ["systemd-resolved", "systemd-networkd-wait-online"],
-    "mask_svcs": ["systemd-networkd-wait-online"],
+    "disable_svcs": [
+        "systemd-resolved",
+        "systemd-networkd-wait-online",
+    ],
+    "mask_svcs": [
+        "systemd-networkd-wait-online",
+    ],
     "non_vm_pkgs": (
         pp.android
         + pp.basic_server
@@ -94,34 +126,61 @@ noah_json = {
     ),
     "no_extracts": [
         "usr/share/icons/capitaine-cursors/*",
+        "usr/lib/systemd/system/mpd.service",
         "etc/apparmor.d/mbsync",
         "etc/xdg/autostart/org.kde.kdeconnect.daemon.desktop",
+        "etc/xdg/autostart/print-applet.desktop",
     ],
     "copy_config": [
         {
             "type": "gpg",
             "source": "noahinstall",
-            "targets": [{"dest": "~/.gnupg", "names": ["my_sec_gpg.asc"]}],
+            "targets": [
+                {
+                    "dest": "~/.gnupg",
+                    "names": ["my_sec_gpg.asc"],
+                }
+            ],
         },
         {
             "type": "auth_conf",
             "source": "noahinstall",
-            "targets": [{"dest": "~/", "names": ["users.json"]}],
+            "targets": [
+                {
+                    "dest": "~/",
+                    "names": ["users.json"],
+                }
+            ],
         },
         {
             "type": "ssh",
             "source": "noahinstall",
-            "targets": [{"dest": "~/.ssh", "names": ["id_ed25519"]}],
+            "targets": [
+                {
+                    "dest": "~/.ssh",
+                    "names": ["id_ed25519"],
+                }
+            ],
         },
         {
             "type": "masterpass",
             "source": "noahinstall",
-            "targets": [{"dest": "~/", "names": ["pass.txt"]}],
+            "targets": [
+                {
+                    "dest": "~/",
+                    "names": ["pass.txt"],
+                }
+            ],
         },
         {
             "type": "wireguard",
             "source": "noahinstall",
-            "targets": [{"dest": "/etc", "names": ["wireguard"]}],
+            "targets": [
+                {
+                    "dest": "/etc",
+                    "names": ["wireguard"],
+                }
+            ],
         },
     ],
     "sudo_defaults": [
@@ -226,7 +285,10 @@ noah_json = {
         "xgps",
         "xgpsspeed",
     ],
-    "dotdirs_to_link": ["Lit/polka", "Lit/Docs/secdots"],
+    "dotdirs_to_link": [
+        "Lit/polka",
+        "Lit/Docs/secdots",
+    ],
     "encrypted_dir": "Desktop/Private",
     "xdg_dirs": {
         "DOCUMENTS": "Desktop/Documents",
@@ -267,5 +329,13 @@ noah_json = {
         "AminurAlam/yazi-plugins:preview-sqlite",
         "AminurAlam/yazi-plugins:preview-epub",
         "Sonico98/exifaudio",
+    ],
+    "firefox_extensions": [
+        "return-youtube-dislikes",
+        "leechblock-ng",
+        "proton-pass",
+        "darkreader",
+        "flagfox",
+        "ublock-origin",
     ],
 }

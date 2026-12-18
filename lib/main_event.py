@@ -11,7 +11,7 @@ from lib.datahandler import UserService, NoahConfig, SnapperProfile
 from archinstall.lib.models import Bootloader, User
 from archinstall.lib.models.device import SnapshotType
 from archinstall.default_profiles.profile import GreeterType
-from archinstall.lib.models.application import PowerManagement, Firewall
+from archinstall.lib.models.application import Firewall
 from archinstall.lib.args import ArchConfig
 from archinstall.lib.installer import Installer
 from archinstall.lib.hardware import SysInfo, GfxDriver, CPUVendor
@@ -294,20 +294,12 @@ def install_firedragon_psd(installation: Installer) -> None:
     log.info(f"Installed FireDragon PSD definition at {destination}")
 
 
-def set_extensions(mnt_point: Path, browser: str) -> None:
+def set_extensions(mnt_point: Path, browser: str, firefox_exts: list[str]) -> None:
     """Set Firefox extensions from a list of extension IDs."""
-    extension_ids: list[str] = [
-        "return-youtube-dislikes",
-        "leechblock-ng",
-        "proton-pass",
-        "firefox-color",
-        "darkreader",
-        "flagfox",
-        "ublock-origin",
-    ]
+
     new_install = [
         f"https://addons.mozilla.org/firefox/downloads/latest/{ext}/latest.xpi"
-        for ext in extension_ids
+        for ext in firefox_exts
     ]
     file_path = mnt_point / "usr" / "lib" / browser / "distribution" / "policies.json"
     data = {}
@@ -546,8 +538,7 @@ def user_service(
 
 
 def mpd_tmpfiles(installation: Installer, user: str) -> None:
-    cache = f"home/{user}/.cache/"
-    dir_path = installation.target / cache / "mpd" / "playlists"
+    dir_path = installation.target / "home" / user / ".cache" / "mpd" / "playlists"
     dir_path.mkdir(parents=True, exist_ok=True)
     dir_path.chmod(0o755)
 
@@ -815,7 +806,7 @@ def noah_install(
     ):
         limine_post(installation)
         inst_apparmor(installation)
-        if snapper:
+        if snapper == True:
             installation.add_additional_packages("limine-snapper-sync")
             modify_mkinit(
                 installation.target, "btrfs-overlayfs", after_hook="filesystems"
@@ -834,7 +825,12 @@ def noah_install(
     if nc.logitech_mouse:
         install_logid(installation, script_d)
     if nc.firefox_browser:
-        set_extensions(installation.target, nc.firefox_browser)
+        if nc.firefox_extensions:
+            set_extensions(
+                installation.target,
+                nc.firefox_browser,
+                nc.firefox_extensions,
+            )
         if nc.firefox_browser == "firedragon":
             install_firedragon_psd(installation)
 

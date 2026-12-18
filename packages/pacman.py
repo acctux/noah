@@ -1,6 +1,5 @@
 hardware: list[str] = [
     "ananicy-cpp",
-    # "bees",
     "bluetui",
     "bluez-utils",  # for loggy
     # "bolt",
@@ -100,6 +99,7 @@ base: list[str] = [
     "zsh-syntax-highlighting",
     "yazi",
     "gnome-epub-thumbnailer",  # yazi
+    "perl-image-exiftool",  # yazi
     "ouch",  # yazi
     "fzf",  # yazi
     "mpc",  # yazi
@@ -108,8 +108,6 @@ base: list[str] = [
     "zoxide",  # yazi
 ]
 media: list[str] = [
-    # "ardour",
-    # "blender",
     "cava",
     # "easyeffects",
     "gimp",
@@ -120,8 +118,7 @@ media: list[str] = [
     "mpd",
     "mpd-mpris",
     "mpv-mpris",
-    # "obs-studio",
-    # "pastel",
+    "obs-studio",
     "playerctl",
     "realtime-privileges",
     "rmpc",
@@ -131,17 +128,16 @@ media: list[str] = [
     "yt-dlp",  # for mpv youtube playback
 ]
 coding: list[str] = [
-    # ----General----
+    "git-delta",
     "git-zsh-completion",
     "github-cli",
-    "git-delta",
-    # "inotify-tools",  # nvim
+    "inotify-tools",  # nvim
     "lazygit",
     # "npm",  # nvim
     "neovim-lspconfig",
     "rust",
     "uv",
-    # ----Language Servers----
+    # ---- Language Servers ----
     "bash-language-server",
     "lua-language-server",
     "rust-analyzer",
@@ -150,17 +146,17 @@ coding: list[str] = [
     "vscode-css-languageserver",
     "vscode-json-languageserver",
     "yaml-language-server",
-    # ----Formatters----
+    # ---- Formatters ----
     "ruff",
     "shfmt",
     "stylua",
     "yamlfmt",
-    # ----Lint----
+    # ---- Lint ----
     "biome",
     "luacheck",
     "shellcheck",
     "yamllint",
-    # ----Tree sitter----
+    # ---- Tree sitter ----
     "tree-sitter-bash",
     "tree-sitter-cli",
     "tree-sitter-python",
@@ -203,7 +199,7 @@ office: list[str] = [
 ]
 gaming: list[str] = [
     "desmume",  # DS emulator
-    # "dolphin-emu",  # Gamecube emulator
+    "gamescope",
     "gnome-chess",
     "gnuchess",
     "lutris",
